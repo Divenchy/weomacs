@@ -1,0 +1,26 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(.claude/skills/validate-config/check.sh:*)",
+      "Bash(emacs --batch:*)",
+      "Bash(emacs -Q --batch:*)",
+      "Bash(nix eval:*)",
+      "Bash(nix search:*)",
+      "Bash(nix flake metadata:*)",
+      "Bash(git status:*)",
+      "Bash(git diff:*)",
+      "Bash(git log:*)",
+      "mcp__nixos__nix",
+      "mcp__nixos__nix_versions"
+    ]
+  },
+  "enabledMcpjsonServers": ["nixos"],
+  "hooks": {
+    "PostToolUse": [
+      {
+        "matcher": "Edit|Write",
+        "hooks": [{ "type": "command", "command": "\"$CLAUDE_PROJECT_DIR\"/.claude/hooks/check-el.sh", "timeout": 30 }]
+      }
+    ]
+  }
+}

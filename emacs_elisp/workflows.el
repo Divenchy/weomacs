@@ -129,6 +129,7 @@
   (claude-code-ide-terminal-backend 'ghostel)
   :config
   (claude-code-ide-emacs-tools-setup))
+(setq project-vc-extra-root-markers '(".projectile"))
 
 ;; Windows nils `shell-file-name-quote-list', so `split-string-shell-command' keeps the \" escapes
 ;; claude-code-ide puts in --mcp-config and claude exits on the invalid JSON; parse POSIX-style instead.

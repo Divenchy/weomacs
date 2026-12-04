@@ -85,6 +85,9 @@ Outside a list, start one on a new line.  In a table, copy the field down as S-R
 (require 'appt)
 (appt-activate t)
 
+(org-babel-do-load-languages 'org-babel-load-languages
+			     '((emacs-lisp . t) (shell . t)))
+
 (setq org-todo-keywords
       '((sequence
          "TODO(t)"
