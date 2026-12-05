@@ -157,9 +157,17 @@ No :suffix, so Ollama passes the hand-built prompt through raw."
              (mapconcat #'car stale ", "))))
 
 (defun weo/llm-suggest--start-server ()
-  "Start `ollama serve' unless a server is already running."
-  (unless (or (process-live-p weo/llm-suggest--server)
-              (weo/llm-suggest--server-up-p))
+  "Start `ollama serve' unless a server is already running.
+Warn when the running server is not ours: it lacks the env below."
+  (cond
+   ((process-live-p weo/llm-suggest--server))
+   ((weo/llm-suggest--server-up-p)
+    ;; Windows always uses the tray server, configured by `weo/llm-suggest--windows-setx'
+    (unless (eq system-type 'windows-nt)
+      (display-warning 'weo/llm-suggest
+                       "Ollama was started outside `weo/llm-suggest-mode'; it may run on \
+CPU without the CUDA path or context length.  Stop it, then toggle the mode.")))
+   (t
     (unless (executable-find "ollama")
       (user-error "Ollama not found on `exec-path'"))
     (let ((process-environment
@@ -174,7 +182,7 @@ No :suffix, so Ollama passes the hand-built prompt through raw."
                    process-environment)))
       (setq weo/llm-suggest--server
             (start-process "ollama" " *ollama*" "ollama" "serve")))
-    (set-process-query-on-exit-flag weo/llm-suggest--server nil)))
+    (set-process-query-on-exit-flag weo/llm-suggest--server nil))))
 
 (defun weo/llm-suggest--setup-buffer ()
   "Turn on minuet suggestions in the current buffer."
