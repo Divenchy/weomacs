@@ -282,9 +282,12 @@ lsp-mode loads (early-init.el) and reinstall lsp-mode, lsp-ui, lsp-treemacs and 
 
 ;;;; Completion Setup for LSP
 (defun weo/lsp-mode-setup-completion ()
-  "Configure completion for LSP."
+  "Configure completion for LSP; offer snippets alongside server candidates."
   (setf (alist-get 'styles (alist-get 'lsp-capf completion-category-defaults))
-        '(orderless)))
+        '(orderless))
+  (when lsp-completion-mode
+    (setq-local completion-at-point-functions
+                (list (cape-capf-super #'lsp-completion-at-point #'yasnippet-capf) t))))
 
 (add-hook 'lsp-completion-mode-hook #'weo/lsp-mode-setup-completion)
 
@@ -298,6 +301,7 @@ lsp-mode loads (early-init.el) and reinstall lsp-mode, lsp-ui, lsp-treemacs and 
         (treesit-install-language-grammar lang)))))
 
 (load-file "~/.emacs.d/lsp/debugging.el")
+(load-file "~/.emacs.d/lsp/suggest.el")
 (load-file "~/.emacs.d/lsp/TestExplorer.el")
 (load-file "~/.emacs.d/lsp/refactorer.el")
 

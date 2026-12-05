@@ -1,5 +1,5 @@
 {inputs, ...}: {
-  flake.modules.homeManager.weomacs = {lib, ...}: {
+  flake.modules.homeManager.weomacs = {lib, pkgs, ...}: {
     programs.emacs = {
       # lsp-mode bakes plist-vs-hash-table accessors into its byte-code at compile time (see
       # early-init.el).
@@ -23,10 +23,15 @@
         corfu-prescient
         nerd-icons-corfu
         cape
+        yasnippet-capf
+        minuet
         compat
         kind-icon
       ];
     };
+
+    # local model server for lsp/suggest.el; binary-cached on cache.nixos-cuda.org, not cache.nixos.org
+    home.packages = [pkgs.ollama-cuda];
 
     home.file = {
       ".emacs.d/lsp/lsp.el".source = ../../emacs_elisp/lsp/lsp.el;
@@ -34,6 +39,7 @@
       ".emacs.d/lsp/TestExplorer.el".source = ../../emacs_elisp/lsp/TestExplorer.el;
       ".emacs.d/lsp/refactorer.el".source = ../../emacs_elisp/lsp/refactorer.el;
       ".emacs.d/lsp/corfu-row.el".source = ../../emacs_elisp/lsp/corfu-row.el;
+      ".emacs.d/lsp/suggest.el".source = ../../emacs_elisp/lsp/suggest.el;
     };
   };
 }
