@@ -1,0 +1,87 @@
+* Conventions
+- Header =;;; file.el --- Summary -*- lexical-binding: t -*-=, =(provide 'name)= at the end.
+- Prefix: =weo/= for config commands, the package name for standalone modules (=navigator-=).
+  =prefix--name= marks private functions and variables.
+- A docstring on every function and variable, with lines of at most 80 characters (the
+  byte-compiler warns otherwise). Comments say why, not what.
+- Prefer built-ins (=when-let*=, =pcase=, =cl-lib=, =project.el=, =keymap-set=) over new packages.
+  =when-let= (without =*=) is obsolete in Emacs 31.
+- Persistent state goes in =(locate-user-emacs-file "NAME.eld")=, written with =prin1= with
+  =print-length=/=print-level= bound to nil, and read with =ignore-errors= around =read=.
+
+* Checks
+Run them from =emacs_elisp/= on the repo file, never on =~/.emacs.d= (read-only Nix store symlinks).
+
+#+begin_src sh
+# compiler warnings; copy to the scratchpad so no .elc lands in the repo
+cp FILE.el "$SCRATCH"/ && emacs -Q --batch -f batch-byte-compile "$SCRATCH"/FILE.el; rm -f "$SCRATCH"/FILE.elc
+# ERT tests live in emacs_elisp/tests/NAME-test.el
+emacs -Q --batch -L . -l FILE.el -l tests/FILE-test.el -f ert-run-tests-batch-and-exit
+#+end_src
+
+Compare warnings against =git show HEAD:FILE.el= so only new warnings count. Warnings about
+optional packages (=posframe-*= not known to be defined) are expected under =-Q=.
+
+* Deployed vs repo
+=init.el= loads =~/.emacs.d/*.el=, which home-manager symlinks from this repo from =emacs_elisp/= via the =modules/= Nix files.
+Repo edits take effect only after the user runs =home-manager switch=. A new .el file needs a =home.file= entry in
+the feature's =modules/**/*.nix= (=".emacs.d/X.el".source = ../emacs_elisp/X.el;=, path relative to the .nix
+file) and a =load-file= line (not for =lsp/langs/*.el=, which lsp.el loads by glob). Tests are not deployed.
+After edits, run the =verify-build= skill; after a rebuild, =/smoke-test= checks the deployed config.
+
+* Live session
+=emacsclient --eval '(load-file "/home/nixweosl/weomacs/FILE.el")'= changes the user's running
+Emacs. Do it only when the user agrees to it. Never call =kill-emacs= or edit buffers through
+emacsclient.
+
+Read-only probes for debugging the live session (state a hypothesis, probe, repeat):
+
+- Startup output: =(with-current-buffer "*Messages*" (buffer-string))=, same for ="*Warnings*"=.
+- Packages: =(locate-library "pkg")=, =(featurep 'pkg)=, =(fboundp 'fn)=.
+- Keys: =(lookup-key global-map (kbd "..."))=; per buffer
+  =(with-current-buffer "name" (list major-mode local-minor-modes (key-binding (kbd "..."))))=.
+- Tree-sitter: =(treesit-language-available-p 'lang)=. LSP:
+  =(with-current-buffer "name" (and (bound-and-true-p lsp-mode) (lsp-workspaces)))=,
+  =(executable-find "server")= (Emacs =exec-path= can differ from the shell's).
+- Deployed vs repo drift: =diff ~/.emacs.d/<file> emacs_elisp/<file>= means no rebuild since the edit.
+
+* Review before finishing
+Review =git diff HEAD= plus untracked =.el= files, most severe first:
+
+1. Startup breakers: =use-package=/=require= of a package not in the =modules/= Nix files, a
+   =let=-block build or Emacs itself; top-level calls into packages not loaded yet (move to
+   =:config=/=with-eval-after-load=/=:hook=); packages removed from Nix whose forms remain.
+2. Silent no-ops: new =.el= without =home.file= or =load-file=; tree-sitter mode without a grammar
+   symlink; LSP hook without a server in =home.packages=; malformed keys (=<F9>=), =:bind= to
+   missing commands, =:custom= on unbound variables.
+3. Conflicts: keys shadowing existing bindings, duplicate =extraPackages= or =use-package= blocks.
+4. Conventions (above). Least important.
+
+* Refactor pass
+Done inline, one angle at a time, on the changed code; no subagents. Apply only fixes that keep
+behavior; list behavior-changing ones for the user instead.
+- Reuse: does the package (its extensions too) or Emacs already have a helper for this?
+- Simplification: derivable state, near-duplicate functions, verbose forms with a built-in
+  equivalent (=string-join=, =number-to-string=).
+- Efficiency: work repeated per keystroke in hot paths (popups, =post-command-hook=), redundant
+  frame/window resizes.
+- Altitude: is the fix at the root cause, or a special case on shared code?
+
+Before removing or changing a package's private variable, check every reader. Nix elpa
+directories are symlinks, so search with =grep -R= (plain =grep -r= silently finds nothing).
+
+* Windows
+The same files run on native Windows Emacs (30.x/31.x, no WSL). Guard Unix-only code with
+=(eq system-type 'windows-nt)=. Check the diff for:
+
+- Hardcoded Unix paths (=/usr=, =/tmp=, =/nix/store=) or =:= separators instead of
+  =path-separator=/=expand-file-name=.
+- sh syntax in =shell-command=/=compile= strings (=&&=, =rm -rf=, =$VAR=, single quotes); the
+  Windows shell is cmdproxy.
+- Quoting: =split-string-shell-command=/=shell-quote-argument= treat backslashes literally on
+  Windows (past bug: claude-code-ide MCP JSON, fixed via advice on =shell-file-name-quote-list= in
+  =emacs_elisp/workflows.el=).
+- =executable-find= results assumed non-nil; program names without =.exe= passed to processes.
+- Nix-only packages (=trivialBuild= in =modules/**/*.nix=) required unconditionally; on Windows
+  they come from ELPA or =package-vc-install=.
+- Grammar =.so= paths (Windows uses =.dll=); PTY/native modules (ghostel, pdf-tools epdfinfo).

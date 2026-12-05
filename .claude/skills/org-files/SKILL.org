@@ -1,0 +1,36 @@
+* Navigate first, read second
+Org files grow large. Get the outline, then read only the subtree you need:
+
+#+begin_src sh
+S=.claude/skills/org-files/org-nav.sh
+$S outline FILE 2          # "line:** Heading" for levels 1-2
+$S section FILE 'Install'  # one subtree, by heading regex
+$S todo FILE               # TODO/NEXT/WAITING/DONE headings
+#+end_src
+
+Then =Read= with =offset=/=limit= from the line numbers. For anything the script can't do (tags
+matching, properties inheritance, agenda), ask Org itself in batch, never the live Emacs:
+
+#+begin_src sh
+emacs -Q --batch FILE --eval '(progn (org-mode) (princ (org-map-entries (lambda () (org-get-heading t t t t)) "+TAG")))'
+#+end_src
+
+* Syntax to get right when editing
+- Headings: =*=, =**=, ... at column 0, then a space. A subtree is a heading plus everything until
+  the next heading of the same or higher level. Don't break levels when inserting.
+- Heading line: =** TODO [#A] Title :tag1:tag2:=. Keywords default to =TODO=/=DONE=; a
+  =#+TODO:= line in the file overrides them.
+- Planning line directly under the heading: =SCHEDULED: <2026-12-05 Sat>= / =DEADLINE:= /
+  =CLOSED: [2026-12-05 Sat 20:41]=. =<...>= is active (agenda), =[...]= inactive.
+- Property drawer right after heading/planning: =:PROPERTIES:= ... =:ID: x= ... =:END:=.
+- Markup: =*bold*=, =/italic/=, =_underline_=, ==verbatim==, =~code~=, =+strike+=.
+- Lists: =-=/=+= or =1.=; checkboxes =- [ ]=, =- [X]=; descriptions =- term :: text=.
+- Links: =[[target][desc]]=; targets are URLs, =file:path::*Heading=, =id:UUID=, =*Heading=.
+- Blocks: =#+begin_src LANG :tangle FILE= ... =#+end_src=; also =example=, =quote=, =verse=.
+  Inside src blocks, a line starting with =*= or =#+= is escaped as =,*= / =,#+=.
+- Keywords at file top: =#+title:=, =#+author:=, =#+startup:=, =#+property:=.
+- Tables: =| a | b |= rows, =|---+---|= rules; =#+TBLFM:= formulas below.
+
+* Reference
+Manual: [[https://orgmode.org/manual/]] . Syntax spec: [[https://orgmode.org/worg/org-syntax.html]] .
+Worg (wiki, tutorials): [[https://orgmode.org/worg/]] .

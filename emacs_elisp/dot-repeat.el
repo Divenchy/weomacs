@@ -5,7 +5,7 @@
 ;; Commands that read no input are re-run with `call-interactively' so point and region are current.
 
 (defvar weo/dot-repeat-ignored-commands
-  '(weo/dot-repeat undo undo-only undo-redo undo-fu-only-undo undo-fu-only-redo corfu-insert corfu-complete)
+  '(weo/dot-repeat undo undo-only undo-redo undo-fu-only-undo undo-fu-only-redo corfu-insert corfu-complete corfu-row-insert-nth)
   "Commands never recorded as the last change.")
 
 (defvar weo/dot-repeat--last nil

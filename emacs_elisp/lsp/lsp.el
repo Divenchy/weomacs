@@ -4,6 +4,7 @@
 (use-package corfu
   :custom
   (corfu-cycle t)
+  (corfu-count 5) ; page size of the one-line popup (corfu-row.el)
   (corfu-auto t)
   (corfu-auto-delay 0.0)
   (corfu-auto-prefix 1)
@@ -20,7 +21,9 @@
               ("M-d" . corfu-popupinfo-toggle))
   :init
   (global-corfu-mode)
-  (corfu-popupinfo-mode))
+  (corfu-popupinfo-mode)
+  :config
+  (load-file "~/.emacs.d/lsp/corfu-row.el"))
 (use-package corfu-prescient
   :after corfu
   :config
