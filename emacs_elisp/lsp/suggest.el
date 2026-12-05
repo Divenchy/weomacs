@@ -139,6 +139,23 @@ No :suffix, so Ollama passes the hand-built prompt through raw."
      (make-network-process :name "ollama-probe" :host "127.0.0.1" :service 11434))
     t))
 
+(defconst weo/llm-suggest--windows-env
+  '(("OLLAMA_FLASH_ATTENTION" . "1")
+    ("OLLAMA_CONTEXT_LENGTH" . "8192")
+    ("OLLAMA_NUM_PARALLEL" . "1")
+    ("OLLAMA_KEEP_ALIVE" . "30m"))
+  "User env vars for the always-on Windows Ollama tray server.
+30m, not -1: the tray server outlives the mode, so the model must unload.")
+
+(defun weo/llm-suggest--windows-setx ()
+  "Persist `weo/llm-suggest--windows-env' with setx where Emacs's env differs."
+  (when-let* ((stale (seq-remove (lambda (kv) (equal (getenv (car kv)) (cdr kv)))
+                                 weo/llm-suggest--windows-env)))
+    (dolist (kv stale)
+      (call-process "setx" nil nil nil (car kv) (cdr kv)))
+    (message "Ollama env set (%s); restart the Ollama tray app to apply"
+             (mapconcat #'car stale ", "))))
+
 (defun weo/llm-suggest--start-server ()
   "Start `ollama serve' unless a server is already running."
   (unless (or (process-live-p weo/llm-suggest--server)
@@ -187,6 +204,8 @@ ollama pull MODEL."
   (if weo/llm-suggest-mode
       (progn
         (require 'minuet)
+        (when (eq system-type 'windows-nt)
+          (weo/llm-suggest--windows-setx))
         (weo/llm-suggest--start-server)
         (setq minuet-openai-fim-compatible-options
               (weo/llm-suggest--options weo/llm-suggest-code-model))
