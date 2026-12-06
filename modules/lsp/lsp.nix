@@ -31,7 +31,8 @@
     };
 
     # local model server for lsp/suggest.el; binary-cached on cache.nixos-cuda.org, not cache.nixos.org
-    home.packages = [pkgs.ollama-cuda];
+    # universal-ctags builds the project map for lsp/suggest.el
+    home.packages = [pkgs.ollama-cuda pkgs.universal-ctags];
 
     home.file = {
       ".emacs.d/lsp/lsp.el".source = ../../emacs_elisp/lsp/lsp.el;
@@ -40,6 +41,7 @@
       ".emacs.d/lsp/refactorer.el".source = ../../emacs_elisp/lsp/refactorer.el;
       ".emacs.d/lsp/corfu-row.el".source = ../../emacs_elisp/lsp/corfu-row.el;
       ".emacs.d/lsp/suggest.el".source = ../../emacs_elisp/lsp/suggest.el;
+      ".emacs.d/lsp/suggest-rank.el".source = ../../emacs_elisp/lsp/suggest-rank.el;
     };
   };
 }

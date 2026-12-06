@@ -83,7 +83,8 @@ keys go in the mode's map, not =global-map=.
   plain-=emacs= server owns the socket.
 
 ** Pinned corfu
-=lsp/corfu-row.el= overrides corfu internals, so corfu's source is pinned: the tack pin =corfu= in
+=lsp/corfu-row.el= overrides corfu internals and =lsp/suggest-rank.el= wraps
+=corfu-auto--complete-deferred= and =corfu--setup=, so corfu's source is pinned: the tack pin =corfu= in
 =~/nixweo/.tack/pins.toml= (exact =?rev==) feeds this flake's =corfu= input through
 =[inputs.weomacs-flake.follows]=; =modules/lsp/lsp.nix= swaps it into =programs.emacs.overrides=. The
 rev in =flake.nix= here only matters for standalone builds; keep it equal. Updating (user-driven):
