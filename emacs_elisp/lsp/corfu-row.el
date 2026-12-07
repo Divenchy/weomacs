@@ -1,7 +1,7 @@
 ;;; corfu-row.el --- One-line, numbered, paged Corfu popup -*- lexical-binding: t -*-
 
 ;; Shows `corfu-count' candidates per page on one line: "< 1foo  2bar  3baz >".
-;; "<" / ">" appear only when an earlier / later page exists.  Typing a digit
+;; "<" / ">" appear only when an earlier / later page exists.  M-<digit>
 ;; inserts the candidate with that number; M-N / M-P switch pages.
 
 (require 'cl-lib)
@@ -65,19 +65,18 @@
   (corfu-row--turn-page -1))
 
 (defun corfu-row-insert-nth ()
-  "Insert the candidate on the current page numbered by the typed digit.
-Insert the digit itself when no candidate has that number."
+  "Insert the candidate on the current page numbered by the pressed M-<digit>.
+Do nothing when no candidate has that number."
   (interactive)
-  (let* ((n (- last-command-event ?0))
+  (let* ((n (- (event-basic-type last-command-event) ?0))
          (index (+ (corfu-row--page-start) n -1)))
-    (if (and (<= 1 n corfu-count) (< index corfu--total))
-        (progn (corfu--goto index)
-               (corfu-insert))
-      (self-insert-command 1 last-command-event))))
+    (when (and (<= 1 n corfu-count) (< index corfu--total))
+      (corfu--goto index)
+      (corfu-insert))))
 
 (advice-add 'corfu--candidates-popup :override #'corfu-row--candidates-popup)
 (dotimes (i 9)
-  (keymap-set corfu-map (number-to-string (1+ i)) #'corfu-row-insert-nth))
+  (keymap-set corfu-map (format "M-%d" (1+ i)) #'corfu-row-insert-nth))
 (keymap-set corfu-map "M-N" #'corfu-row-next-page)
 (keymap-set corfu-map "M-P" #'corfu-row-previous-page)
 

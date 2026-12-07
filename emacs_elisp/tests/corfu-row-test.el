@@ -44,16 +44,14 @@
     (cl-letf (((symbol-function 'corfu-insert)
                (lambda () (setq inserted (nth corfu--index corfu--candidates)))))
       (corfu-row-test--with corfu-row-test--seven 0
-        (let ((last-command-event ?3)) (corfu-row-insert-nth))
+        (let ((last-command-event ?\M-3)) (corfu-row-insert-nth))
         (should (equal inserted "socket")))
       (corfu-row-test--with corfu-row-test--seven 6
-        (let ((last-command-event ?2)) (corfu-row-insert-nth))
+        (let ((last-command-event ?\M-2)) (corfu-row-insert-nth))
         (should (equal inserted "soy"))
-        ;; no 3rd candidate on the last page: the digit is typed instead
+        ;; no 3rd candidate on the last page: nothing happens
         (setq inserted nil)
-        (with-temp-buffer
-          (let ((last-command-event ?3)) (corfu-row-insert-nth))
-          (should (equal (buffer-string) "3")))
+        (let ((last-command-event ?\M-3)) (corfu-row-insert-nth))
         (should-not inserted)))))
 
 ;;; corfu-row-test.el ends here
