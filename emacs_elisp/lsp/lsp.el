@@ -11,18 +11,19 @@
   (corfu-popupinfo-delay '(0.4 . 0.2))
   (corfu-preview-current nil)
   (corfu-on-exact-match nil)
-  :bind (:map corfu-map
-              ("M-n" . corfu-next)
-              ("M-p" . corfu-previous)
-              ([remap next-line] . nil)
-              ([remap previous-line] . nil)
-              ("C-i" . corfu-insert)
-              ("RET" . nil)
-              ("M-d" . corfu-popupinfo-toggle))
   :init
   (global-corfu-mode)
   (corfu-popupinfo-mode)
   :config
+  ;; Only our keys: corfu's defaults remap C-a/C-e, arrows, scrolling and more
+  (setcdr corfu-map (cdr (define-keymap
+                           "M-n" #'corfu-next
+                           "M-p" #'corfu-previous
+                           "C-i" #'corfu-insert
+                           "C-g" #'corfu-quit
+                           "M-d" #'corfu-popupinfo-toggle)))
+  (with-eval-after-load 'corfu-popupinfo
+    (setcdr corfu-popupinfo-map nil))
   (load-file "~/.emacs.d/lsp/corfu-row.el"))
 (use-package corfu-prescient
   :after corfu
